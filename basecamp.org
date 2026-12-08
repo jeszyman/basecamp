@@ -11829,6 +11829,7 @@ https://www.google.com/search?q=emacs+waiting+for+prompts+from+shell&oq=emacs+wa
 :ID:       d56355e6-c5da-4ba4-a994-4122268cba98
 :END:
 - save link with "yf"
+- [2026-12-07 Mon] jeff-pad: Vimium keys do nothing on local =file://= pages (the HTML exports) until the extension's "Allow access to file URLs" switch is on, at =brave://extensions/?id=<extension id>=. The Vimium in use in the Default Brave profile is Vimium C (=hfjbmagddngcpeloejdejnfgbamkjaeg=); the original Vimium is installed but disabled. Switched on 2026-12-07; Brave's =Default/Preferences= then showed =newAllowFileAccess= true for Vimium C. See [[id:de923ff0-9149-4726-864c-850adc1de8a2][Brave browser]].
 ***** virtualbox
 :PROPERTIES:
 :ID:       147fb935-7526-497f-ab84-2b7903ea996e
