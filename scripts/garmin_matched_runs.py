@@ -31,7 +31,7 @@ def main():
     for a in acts:
         name = a.get("activityName", "")
         for pat in ROUTE_PATTERNS:
-            if pat in name:
+            if pat in name.replace("Aerobic Base: ", ""):
                 by_route.setdefault(pat, []).append(a)
                 break
 
