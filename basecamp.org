@@ -9,32 +9,7 @@
 :TODO_SET: plans
 :PLANS_SINCE: [2026-09-25 Fri]
 :END:
-*** ACTIVE Local model experimenter on beast
-:PROPERTIES:
-:ID:       8b2f4c6e-1d3a-4e7b-9c05-6a2d8e4f1b37
-:END:
-
-[[file:docs/plans/2026-11-22-local-model-experimenter.md]] (design: [[file:docs/specs/2026-11-22-local-model-experimenter-design.md]])
-
-- [2026-11-22 Sun] Design approved by Jeff after a blind critique: the question and measure are fixed up front, the 9B chooses settings in rounds on a discovery half, up to 3 picks are confirmed on the held-out half, code writes the findings. A test bench (planted best setting, 10 runs of the 9B against 10 of a scripted search, and a null run) comes before the first real study.
-- [2026-11-22 Sun] Built Tasks 1 to 6 (40 tests pass on beast; `local-sci plan`, `local-sci run`, `local-sci status`). Bench, 3 synthetic studies with a planted best window, 10 runs each, budget 4 rounds of 5: the 9B hit the planted best in 6 of 30 runs and a compass search in 8 of 30 (two-sided Fisher exact p = 0.76, not distinguishable); a null study gave 0 of 20 confirmed picks. About 30% of the 9B's proposals repeated settings already run (157 rejected); the prompt now lists them, and the fragment-window study then ran with 0 repeats: 20 settings, discovery medians up to 3.24 near 70-240 bp, 3 picks not confirmed on the held-out 14 cancers (medians about 1.4, 95% intervals about -4.6 to 3.3), run time about 1 minute. Started 19:33: the bench again for the 9B with the repeat fix, then for the 27B with a 2,048-token thinking budget (65 s a proposal), as the user service local-sci-bench-overnight on beast; results in /mnt/data/local-sci/bench-9b-v2/bench.md and /mnt/data/local-sci/bench-27b/bench.md.
-- [2026-11-23 Mon] 9B bench with the tried-settings list: 0 of 10 (planted 100-170), 10 of 10 (200-350), 1 of 10 (70-120), 11 of 30 against the compass search's 8 of 30 (Fisher exact p = 0.58). The bench's design favored the 9B on one study: the 9B ran the exact planted 200-350 in 17 of 20 runs across both 9B benches and never ran 100-170 or 70-120 in 40 runs, so its hits come from a preference for round numbers; on the two other studies it hit 1 of 20 against the compass search's 4 of 20 (p = 0.34). Rejected proposals rose from 157 to 222; 111 of them were the no-change setting 50-450, which the harness runs first and the prompt never listed. The prompt now lists it with its value (regression test added, 43 tests pass). The 27B, about 21 minutes a run against about 45 s for the 9B, hit 3 of 10 on 100-170; it is still running. Change to the bench from the next run: the 6 planted settings are drawn at random on the 5 bp grid (160-245, 185-430, 75-160, 230-300, 175-400, 75-435), 5 runs each; queued on beast as local-sci-bench-v3 to start when the 27B run ends, results in /mnt/data/local-sci/bench-v3/bench.md.
-- [2026-11-23 Mon] 27B bench finished (same 3 studies, 10 runs each): 3 of 10 (100-170), 10 of 10 (200-350), 2 of 10 (70-120), 15 of 30 against the compass search's 8 of 30 (Fisher exact p = 0.11); on the two studies without a round-number best, 5 of 20 against 4 of 20 (p = 1.0). Its only rejected proposals were the no-change setting (55 in 30 runs). Bench with 6 planted bests drawn at random, 5 runs each: compass search 7 of 30, 9B 6 of 30 (p = 1.0); 4 of the 9B's 6 hits were on 175-400, the plant made of round numbers. No-effect study: 0 of 20 runs confirmed a pick. With the no-change setting listed, the 9B's rejected proposals of 50-450 fell from 111 to 17 in 30 runs (73 other repeats, 7 outside the space). Neither local model found a planted best more often than the compass search; the 9B takes about 45 s a run and the 27B about 21 minutes.
-- [2026-11-23 Mon] Second real study (study files written in the session, no planning call): does any window beat the DELFI short window, 100-150 bp, at separating the 28 cancers from the 17 healthy samples, by each cancer's z-score of the share of fragments in the window against the healthy samples, minus the same z-score at 100-150? The 9B ran 20 settings in about 1 minute with no rejected proposals and moved toward shorter windows (best discovery medians 0.60 SD at 55-110 and 0.59 at 60-110). Its 3 picks (55-110, 60-110, 65-115) were not confirmed on the held-out 14 cancers: medians 0.40 to 0.49 SD, 95% intervals about -0.15 to 1.9, Holm p 0.41; negative control 1 of 60. The 28 cancers are 14 Ewing sarcoma and 14 other sarcomas, not all Ewing as both studies' question text had said; corrected. Only the 45 selected samples have fragment-length frequencies in the analysis bundle; the BAMs of all 112 cohort samples are in /mnt/gcs/lilli/ewing/cohort_112/deduped_bams.
-- [2026-11-23 Mon] Third real study, chosen by Jeff from three EM-seq questions ([[file:docs/specs/2026-11-23-emseq-study-questions.md]], question 3): which UXM deconvolution settings (markers per cell type 10 to 250, minimum CpGs per read 3 to 8, breast epithelial cell types in or out) give an epithelial fraction that separates the 40 second-line breast cancer patients from the 15 healthy donors better than the UXM default (25 markers, 4 CpGs, breast in), by each patient's z-score against the healthy donors minus the same z-score at the default. Study files in tools/python/local_sci/studies/uxm-settings, tables in /mnt/data/projects/uxm-study/tables on beast. The 55 filtered EM-seq alignments (1.6 TiB on the bucket mount) were cut to the U250 marker regions plus 1 kb and converted with wgbs_tools bam2pat in 2 h 46 min, 12 at a time; the atlas CpG indexes were converted to an hg38 analysis-set index by coordinates (all 9,520 markers, same CpG counts). The study's deconvolution matched uxm deconv with the U25 atlas on one library to 5e-8 for all 36 cell types. At the default, healthy donors' epithelial fraction had median 18.3% (11.5 to 22.8%) and blood cell types 58%; patients' epithelial fraction median 22.5% (17.3 to 56.9%). The 9B ran 20 settings in about 2 minutes with 1 rejected proposal; best discovery medians 1.66 SD at 200-3-1 and 1.46 at 25-3-1. Its 3 picks were not confirmed on the held-out 20 patients: medians -1.02 to 0.14 SD, 95% intervals about -5.9 to 4.6, Holm p 0.80 to 1.0; negative control 1 of 60.
-
-*** ACTIVE local-sci: small research questions with one Claude planning call
-:PROPERTIES:
-:ID:       5d3e8a71-2c4f-4b9e-8f61-0a7c3e9d2b14
-:END:
-
-[[file:docs/plans/2026-11-22-local-sci.md]] (design: [[file:docs/specs/2026-11-22-local-research-loop-design.md]])
-
-- [2026-11-22 Sun] Design approved by Jeff after a blind critique; the local models are out of the design after three tests that day (the 9B ran a prescribed loop correctly but, given the question alone or with a research template, chose a measure that leaves out tumor fraction). Task 1, the usage measurement, comes first and stops for Jeff.
-- [2026-11-22 Sun] Task 1 measured on beast, one run each, claude-sonnet-5-5, the fragment-window question: the local-sci planning call (no instruction files, no MCP servers, no tools) used 5,436 tokens (2,327 prompt, 3,107 reply); the same request with default settings from the home folder used 65,024 (61,925 prompt, 3,097 reply). The five-hour percentage read 0 before and after both. Found the same day: the 9B's question-only run had written two files into Lilli's lab folder on the GCS mount (window_analysis_results.tsv at 14:51, analysis_summary.tsv at 14:55), and the planning call built its measure on the first of them, so its measure is not a test of the design. Waiting on Jeff for both.
-- [2026-11-22 Sun] Jeff approved both; the two 9B files were deleted from Lilli's folder (it again holds her five files from March and April). Built Tasks 2 to 4 (`local-sci` on pad, code in tools/python/local_sci, 20 tests pass on beast). Two harness changes came out of the build: the negative control now resamples each setting's values shifted to the no-change value (shuffling labels flagged 19 of 80, because that measure is not at its no-change value without tumor signal), and the bootstrap re-runs the measure on resampled cohorts (resampling finished values gave narrow intervals that flagged 18 of 21 windows when the measure pooled a tumor profile across cancers). Acceptance on the fragment-window question, Sonnet 5.5, 5,131 tokens, 34 s: the measure combines reads kept with tumor-fraction gain; no short-fragment window resolves a gain (90-150 bp median 1.11, 95% interval 0.10 to 1.54); keeping only long fragments resolves a loss (150-220 bp 0.49, 150-300 bp 0.52, Holm p 0.019); negative control 4 of 380 flagged. Haiku 5.5 (9,489 tokens) wrote a measure that drops tumor fraction, so the planning model stays Sonnet. Report handed to Jeff for review.
-
-*** DISCARDED Entity crawler on the private model
+*** CANCELED_PLAN Entity crawler on the private model
 :PROPERTIES:
 :ID:       0b0d1a9e-7a4c-4a3d-9a2e-2b4c6f7d8e91
 :END:
@@ -54,7 +29,7 @@
 - [2026-11-03 Tue] Smoke run on beast, the 9B, two candidates of the "Medicine and healthcare" branch (855 headings, 273 candidates, 22 org files read for links): both picks, the two most-linked headings, were rejected by the model as topics with correct reasons (cfDNA and ctDNA clinical validation; Screening and early cancer detection). Note for the scoring: ordering by incoming links puts broad topic headings first, so the first nights may spend picks on topics; the rule stays as set and the count of topic picks is recorded per night. One bug found and fixed before the run: a symlinked org file the harness cannot read crashed the link count (also would have stopped the claim-tree crawl once the org repo was mounted).
 - [2026-11-04 Wed] Claude session "entity-crawler-rework": [[elisp:(start-process "claude-resume" nil (expand-file-name "~/.claude/bin/claude-resume") "4fdbda3e-92d1-4a33-b88e-0d5bb8f33fb1" "/home/jeszyman/repos/org")][resume]]
 
-*** DISCARDED Claim-tree crawler on the private model
+*** CANCELED_PLAN Claim-tree crawler on the private model
 :PROPERTIES:
 :ID:       941ce669-1f2a-4f49-ab62-3f1540e077bb
 :END:
@@ -72,7 +47,8 @@
 - [2026-11-03 Tue] First run, the 9B on the "Medicine and healthcare" branch of science.org, by hand: 855 headings walked, 144 candidates, 20 asked, 18 proposals, 2 dropped, about 25 minutes. Findings in [[file:~/repos/science/docs/crawler/2026-11-03-medicine-and-healthcare.qwen3.5-9b.org][the 9B findings file]], verdicts not yet entered. One proposal repeated the existing molecular residual disease tree under other words; the duplicate check now also compares evidence citekeys. The 27B runs the same branch from the 02:00 cron on beast. Decided the same day, after comparing the 9B's tree for one heading with a blind Fable tree from the same brief: the local model screens (finds the cited claims, quotes the evidence, ranks), and Claude writes the tree from the source heading for each one marked accepted; the 9B's tree is a reading aid for the verdict, not the draft. Jeff then set the cap at five a night and the judgment at Claude's: the claimtree-crawl skill judges the file and writes the trees. First application the same day, the 9B's rerun with the style guide in its prompt (sci-write-trial folder), top five: 4 trees written (ctDNA fragment shortening, tumor fraction prognosis, PRC2-target CpG island hypermethylation, ctDNA change on therapy), 1 skipped (plasma proteomics, one study), 0 citekeys paired with the wrong sentence in the five. All four trees reviewed in place by Jeff the same day: the tumor fraction tree reworked (one reason, measurement as subject), titles tightened, a tense rule and a source-pruning rule added to the module, five method notes to the writing ledger; "these are looking good now".
 - [2026-11-03 Tue] Claude session "entity-crawler": [[elisp:(start-process "claude-resume" nil (expand-file-name "~/.claude/bin/claude-resume") "7549a61a-8a14-4a25-9482-799468f94345" "/home/jeszyman")][resume]]
 - [2026-11-08 Sun] Claude session "claimtree-crash-fix": [[elisp:(start-process "claude-resume" nil (expand-file-name "~/.claude/bin/claude-resume") "5f8586eb-2e35-4fa3-9c45-34478a4b63ec" "/home/jeszyman")][resume]]
-*** ACTIVE Private local model on beast
+*** DONE_PLAN Private local model on beast
+CLOSED: [2026-12-18 Fri 11:05]
 :PROPERTIES:
 :ID:       2e6d0110-f669-4e6e-b0b6-25305a5e875e
 :END:
@@ -87,17 +63,18 @@
 - [2026-11-03 Tue] The fast model's status report now says how long a task has run and when the 27B last wrote output, never time remaining or a step number. The 25 Claude commands the fast model lacks each answer with one sentence saying the command runs only in Claude Code on pad, because it used to read an unknown command as plain text and improvise; a test fails when a new Claude command has no counterpart (commits 506c470 and 792bffd, =/learn= and =/status= replayed in a fresh session).
 - [2026-11-22 Sun] OpenCode drops a request when the model's response has not started within 5 minutes ("Timed out waiting for response headers"), and the 27B needs about 3.5 minutes just to read a 40,000-token agent prompt, so an OpenCode agent on the 27B needs that wait turned off: =~/.config/opencode/opencode.json= on jeff-beast sets ="timeout": false=, ="headerTimeout": false= and ="chunkTimeout": 3600000= under the provider's =options=. With it the 27B ran 7 tool calls with no retry (one run). Found in the OpenResearch trial behind [[id:66e14736-2da4-4561-aa38-5797af3871ce][local-sci]].
 - [2026-11-04 Wed] Claude session "local-critique-command": [[elisp:(start-process "claude-resume" nil (expand-file-name "~/.claude/bin/claude-resume") "7e2a6c9b-cbf2-43c2-9888-3f6bd9fe452b" "/home/jeszyman")][resume]]
-*** FUTURE Emacs integration unification
+- [2026-12-18 Fri] Set to DONE_PLAN at the monthly plan review: built and in use: Jeff accepted the critique command on 2026-11-04 and changed its default model on 2026-12-14.
+*** QUEUED_PLAN Emacs integration unification
 :PROPERTIES:
 :ID:       0cda8e5a-76b0-4f31-96cf-078408640b09
 :END:
 [[file:docs/plans/emacs-integration-unification.md]]
-*** COMPLETE Git hygiene agent and skill
+*** DONE_PLAN Git hygiene agent and skill
 :PROPERTIES:
 :ID:       e2652f60-192a-4825-8167-aa7a9a66d481
 :END:
 [[file:docs/superpowers/plans/2026-03-12-git-hygiene.md]]
-*** COMPLETE Style guide review, update and consolidation
+*** DONE_PLAN Style guide review, update and consolidation
 :PROPERTIES:
 :ID:       386b8765-6787-4f7d-8ef0-f0f39c1b046f
 :END:
@@ -8481,6 +8458,7 @@ ShowSidebar=false
 
 #+end_src
 - The Annotation Toolbar layout is stored in =~/.local/share/kxmlgui5/okular/part.rc=, not in =okularrc=. The line =<Action name="annotation_favorites"/>= in its "Annotation Toolbar" block adds the quick-annotations button, which holds the "Green Highlighter" quick tool (colour =#00ff00=, set in =~/.config/okularpartrc=). The button appears after Okular restarts. [2026-10-15 Thu]
+- The banners Okular shows above a digitally signed PDF ("This document is digitally signed..."), a PDF with embedded files, or a fillable form are off on jeff-pad and jeff-beast: =ShowEmbeddedContentMessages=false= in the =[General]= group of =~/.config/okularpartrc=, the setting the General page of the Configure Okular dialog labels "Notify about embedded files, forms, or signatures" (Okular 21.12.3 source: part/dlggeneral.cpp:58 for the label, part/part.cpp:1555-1611 for the banners). Okular writes its own keys to that file, including the quick annotation tools, so the key is set with =kwriteconfig5 --file okularpartrc --group General --key ShowEmbeddedContentMessages false= rather than tangled as a whole file. A running Okular reads the setting only at start. [2026-12-01 Tue]
 
 ** Development                                                          :dev:
 :PROPERTIES:
@@ -8566,6 +8544,14 @@ https://chatgpt.com/c/670c0b1f-11a4-8005-baa2-71f9d595d568
 - https://community.brave.com/t/how-to-block-specific-websites/55961/8
 - [2026-09-28 Mon] jeff-pad: Brave 1.96.59, apt version hold removed. The [2026-09-15 Tue] rollback to 1.93.138 (i3 resize black-area bug) left the saved-card and address file =~/.config/BraveSoftware/Brave-Browser/Default/Web Data= in a newer format 1.93 cannot open, so saved cards disappeared; 1.96.59 reads it, and the resize bug did not recur. Pre-upgrade copy: =~/.config/BraveSoftware/backup-2026-09-28/=.
 - Payment cards live in Brave autofill (=brave://settings/payments=), never in org files.
+- [2026-11-25 Wed] Bookmarklet =tt=, for a Teams page that refuses a new sign-in: it deletes what Teams stores for that site (local and session storage, IndexedDB, caches, service workers), keeps the cookies, and reloads the page. On any other site it shows a message and changes nothing. Tested in headless Brave on a stand-in page under the four Teams hostnames; the stand-in registered no service worker, and real Teams is untested.
+- [2026-12-07 Mon] jeff-pad: a =brave://= address passed to Brave on the command line opened a blank New Tab instead of the page (one try, =brave://extensions/?id=...=; no source checked for whether Brave blocks this by design), so Jeff typed the address himself. Extensions on local =file://= pages also need their "Allow access to file URLs" switch: [[id:d56355e6-c5da-4ba4-a994-4122268cba98][vimium]].
+
+#+name: teams-bookmarklet
+#+begin_src js
+javascript:(async()=>{if(!['teams.cloud.microsoft','teams.microsoft.com'].includes(location.hostname.replace(/\.mcas\.ms$/,''))){alert('tt works only on a Teams page');return}const clear=()=>{localStorage.clear();sessionStorage.clear()};const drop=n=>new Promise(r=>{const q=indexedDB.deleteDatabase(n);q.onsuccess=q.onerror=r});clear();const jobs=[async()=>Promise.all((await indexedDB.databases()).map(d=>drop(d.name))),async()=>Promise.all((await caches.keys()).map(k=>caches.delete(k))),async()=>Promise.all((await navigator.serviceWorker.getRegistrations()).map(r=>r.unregister()))];await Promise.race([Promise.allSettled(jobs.map(j=>j())),new Promise(r=>setTimeout(r,3000))]);clear();location.replace(location.origin+'/')})();
+#+end_src
+
 ***** byzanz
 :PROPERTIES:
 :ID:       65e67524-2812-482f-8d06-58d8aa3bce6d
@@ -9876,6 +9862,7 @@ q
 - =rclone cleanup box:= fails with JSON unmarshalling error (rclone 1.x vs Box trash API). Empty Box trash via web UI instead.
 - Google Drive needs a personal OAuth client. rclone's built-in client ID is shared by every rclone user, is metered as one app by Google, and is being retired in 2026; on it a 3.8 GB upload stalled repeatedly below 1 KB/s, and on a personal client the same upload ran at 10 MB/s (2026-09-07). Setup: a Google Cloud project, Drive API enabled, an OAuth client of type Desktop app, then =rclone config update <remote> client_id <id> client_secret <secret>= and =rclone config reconnect <remote>:=. Stop every rclone mount service first, because a running rclone that refreshes its token rewrites the whole config file. Publishing the consent screen matters: while it is in Testing, Google expires the refresh token after 7 days; since 2026 publishing requires a homepage URL, a privacy policy URL, and an authorized domain on the Branding page (GitHub Pages pages satisfy it). A token issued in Testing keeps the 7-day limit, so reconnect once more after publishing. A headless host gets its token by running =rclone authorize drive <id> <secret>= on a machine with a browser and pasting the result into =rclone config update <remote> token '<json>'=. Full record: [[id:fe330f60-4204-48f0-a523-383c7fc3a17e][Storage authority model]] in private.org.
 - =rclone lsf gdrive:= leaves out Google file types that have no export format (Apps Script projects, Sites, My Maps) unless given =--drive-show-all-gdocs=; with the flag they are listed (2026-10-04: an Apps Script project in the Drive root showed up only with it). =~/.claude/bin/drive-root-loose= passes it.
+- An rclone command that has both =--include= and =--exclude= prints "ERROR : Using --filter is recommended instead of both --include and --exclude as the order they are parsed in is indeterminate" (rclone 1.75, 2026-12-18). One kind of filter per command avoids it; =photo_share= and the other copies in [[id:17f6e644-6f96-4e74-870f-4e8349a3e00c][photo.sh]] are written that way.
 - [[https://rclone.org/][rclone]]
 #+begin_src bash
 rclone config
@@ -17059,6 +17046,7 @@ print 'The square of your number is: ' + str(userNumber)
 - [2026-11-18 Wed] From Keep note "Oop for stats?" ([[https://www.reddit.com/r/learnprogramming/comments/1xyvdk6/comment/19ssjr50c0pdw/][r/learnprogramming comment]]): why has no one set up statistical tests as object-oriented objects?
 - The object: one test (e.g. Welch's t-test) built from its design before any data, with methods for assumptions, sample size, the run on data, and a report sentence; swapping in another test keeps the same methods.
 - Existing pieces, checked [2026-11-19 Thu]: R =t.test()= returns an =htest= list whose only method is =print=; scipy =ttest_ind= returns =TtestResult= with =.confidence_interval()=; statsmodels =TTestIndPower= is a power class separate from the test (63.8 per group for d = 0.5, alpha 0.05, power 0.8). Closest designs, not yet checked: R =infer=, R =coin=, Julia =HypothesisTests.jl=.
+- statcheck, read [2026-12-12 Sat] ([[https://doi.org/10.3758/s13428-015-0664-2][Nuijten 2016]]): an R package that extracts t, F, r, χ2, and Z results written in APA style from an article's text, recalculates each p-value from the statistic and degrees of freedom, and flags the ones that disagree. It is the report-checking end of this object (a test that can write its own report sentence can also check a printed one) and has no design, assumption, or power methods. Its validity study says it "read 67.5 % of the results that were manually extracted"; most misses had an effect size printed between the statistic and the p-value (201) or sat in a table (150).
 - Limits: closed-form power exists only for simple tests (mixed models and GLMs need simulation from a model of how the data are generated), and switching tests automatically after an assumption pre-test changes the error rate.
 
 *** Data formats and standards
