@@ -9136,6 +9136,8 @@ dependencies:
   - snakemake                              # Python workflow management system #
   - statsmodels                        # A stats package with causal inference #
   - pdfplumber                                     # PDF to tabular conversion #
+  - pytest                        # Runs the tests of the Claude hooks (~/.claude/hooks) #
+  - pytest-xdist     # Runs those tests on 8 workers at once (~/.claude/hooks/pytest.ini) #
   - google-api-python-client      # Gmail API client (org scripts/gmail-fetch.py) #
   - google-auth-oauthlib                # OAuth login for the Google API clients #
   - pip
