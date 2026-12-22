@@ -2226,7 +2226,9 @@ use-package conventions (=:ensure= / =:init= / =:config= structure) are consolid
 
 Org-babel block and tangle conventions (lowercase =#+begin_src= / =#+end_src=; header-arg =:tangle=) live in the [[id:8306ac91-52b6-4d23-8520-f5bb30dba293][Org Style Guide]].
 
-=org-babel-tangle= deletes each output file it writes and writes it again from the blocks in scope. With one =C-u= (='(4)= in Lisp), only the block at point is in scope, so an output file built from several blocks is left holding that one block. With two (=C-u C-u=, ='(16)=), every block whose =:tangle= target is the target of the block at point is in scope, and other output files are not touched. Both forms were checked in Emacs 30.1 on a scratch org file with two blocks for one output file and one block for a second output file [2026-12-22 Tue].
+=org-babel-tangle= deletes each output file it writes and writes it again from the blocks in scope. With one =C-u= (='(4)= in Lisp), only the block at point is in scope, so an output file built from several blocks is left holding that one block. With two (=C-u C-u=, ='(16)=), the blocks whose =:tangle= target is the target of the block at point are in scope, and other output files are not touched.
+
+Both forms were checked in Emacs 30.1 on a scratch org file with two blocks for one output file and one block for a second output file [2026-12-22 Tue].
 
 - Claude sessions
   - [2026-12-22 Tue] "prompt-audit-opus-5-6": [[elisp:(start-process "claude-resume" nil (expand-file-name "~/.claude/bin/claude-resume") "e291ba59-cc27-4f51-a87f-dab9515123b7" "/home/jeszyman")][resume]]
