@@ -13,6 +13,10 @@ else
   case "$branch" in main|master) ;; *) exit 0 ;; esac
 fi
 
+# A connection to GitHub can go silent. End one that receives nothing for 20 to
+# 30 s, at the start, during login, or in the transfer, and try a second time.
+export GIT_SSH_COMMAND="${GIT_SSH_COMMAND:-ssh -o ConnectTimeout=20 -o ServerAliveInterval=10 -o ServerAliveCountMax=3}"
+git push origin "$branch" && exit 0
 git push origin "$branch" && exit 0
 
 # Push failed. The commit already succeeded and must not be aborted — fail LOUD.
