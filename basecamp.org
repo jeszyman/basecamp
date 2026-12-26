@@ -10615,6 +10615,14 @@ https://stackoverflow.com/questions/57530914/snakemake-forceall-dag-results-in-m
 :PROPERTIES:
 :ID:       257cd70f-16af-4bfb-8397-ff018c7d1621
 :END:
+********* Run Snakemake over ssh
+:PROPERTIES:
+:ID:       db6bdd5a-9586-4b22-aadf-9bb265bfe26c
+:END:
+
+- With the default =cbc= scheduler, a run started over ssh sat 15 minutes before starting any job; =--scheduler greedy= started it at once (cfdna-cna validation runs on jeff-beast, December 2026; seen in one workflow, cause not isolated).
+- A rule that imports matplotlib waits on the X display that ssh forwards. Set =MPLBACKEND=Agg= in the run's environment, or connect with =ssh -o ForwardX11=no= ([[file:~/repos/cfdna-cna/cfdna-cna.org][cfdna-cna.org]] change log, [2026-12-25 Fri]: "purNPE runs over ssh without a display").
+
 ********* Fix slow execution on big dags
 :PROPERTIES:
 :ID:       3c7ec80a-0579-4d9d-9005-0f9f65156c2f
