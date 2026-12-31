@@ -11389,6 +11389,9 @@ $0
   - https://snakemake.readthedocs.io/en/stable/snakefiles/best_practices.html#snakefiles-best-practices
 - Wildcards
   - https://edwards.flinders.edu.au/wildcards-in-snakemake/
+- When two projects share their first processing steps, Snakemake's [[https://snakemake.readthedocs.io/en/stable/executing/caching.html][between-workflow cache]] lets the second project copy the first project's results instead of computing them again ([[https://www.reddit.com/r/bioinformatics/comments/1ynz878/how_do_you_structure_data_storage_and_workflows/][r/bioinformatics discussion]]). A rule marked ~cache: True~ in a workflow run with ~snakemake --cache~ reuses a result from the directory set in ~SNAKEMAKE_OUTPUT_CACHE~ when the raw inputs, parameters, and software environments up to that rule are the same. A workflow run without the cache computes the step from the raw data.
+  - A cached rule takes its settings through ~params:~, because values read directly from ~config~, wildcards, or global variables in the shell command are not compared.
+  - The cache is readable and writable by every user on the system, so it is not intended for private data. The documentation calls the feature experimental.
 - https://endrebak.gitbooks.io/the-snakemake-book/content/
 - https://academic.oup.com/bioinformatics/article/28/19/2520/290322
 - https://www.biostars.org/p/9469533/
