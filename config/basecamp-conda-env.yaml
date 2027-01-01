@@ -28,6 +28,7 @@ dependencies:
   - pdfplumber                                     # PDF to tabular conversion #
   - pytest                        # Runs the tests of the Claude hooks (~/.claude/hooks) #
   - pytest-xdist     # Runs those tests on 8 workers at once (~/.claude/hooks/pytest.ini) #
+  - exiftool          # Photo settings; 13.x reads the Nikon Z5 II focus area (photo-edit skill) #
   - google-api-python-client      # Gmail API client (org scripts/gmail-fetch.py) #
   - google-auth-oauthlib                # OAuth login for the Google API clients #
   - pip
@@ -74,7 +75,8 @@ dependencies:
   - r-svglite                                   # Provides svg graphics output #
   - r-tidyverse                    # Collection of R packages for data science #
   - r-upsetr       # Visualizations of intersecting sets using a matrix design #
-  - r-writexl                                    # Export data frames to Excel #
+  - r-vegan               # Ordination and PERMANOVA (adonis2) for distances #
+  - r-writexl                                   # Export data frames to Excel #
   - r-yaml                    # Implements libyaml YAML 1.1 parser and emitter #
 # Set on activation. Keeps the user site-packages (~/.local/lib/python3.10) off
 # sys.path: the system python's pip --user numpy 2.x otherwise shadows this
