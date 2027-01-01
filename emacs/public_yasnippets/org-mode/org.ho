@@ -1,0 +1,6 @@
+# -*- mode: snippet -*-
+# key: org.ho
+# expand-env: ((yas-indent-line 'none))
+# condition: 'auto
+# --
+<o\{$1\}o>
